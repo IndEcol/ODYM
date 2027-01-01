@@ -284,18 +284,18 @@ class DynamicStockModel(object):
                             self.lt["Mean"][m]
                             / np.sqrt(
                                 1
-                                + self.lt["Mean"][m]
-                                * self.lt["Mean"][m]
-                                / (self.lt["StdDev"][m] * self.lt["StdDev"][m])
+                                + self.lt["StdDev"][m]
+                                * self.lt["StdDev"][m]
+                                / (self.lt["Mean"][m] * self.lt["Mean"][m])
                             )
                         )
                         # calculate parameter sigma of underlying normal distribution:
                         SG_LN = np.sqrt(
                             np.log(
                                 1
-                                + self.lt["Mean"][m]
-                                * self.lt["Mean"][m]
-                                / (self.lt["StdDev"][m] * self.lt["StdDev"][m])
+                                + self.lt["StdDev"][m]
+                                * self.lt["StdDev"][m]
+                                / (self.lt["Mean"][m] * self.lt["Mean"][m])
                             )
                         )
                         # compute survial function

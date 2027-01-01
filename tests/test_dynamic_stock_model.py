@@ -875,7 +875,7 @@ lifetime_NormLT_2 = {"Type": "Normal", "Mean": np.array([5]), "StdDev": np.array
 lifetime_NormLT_3 = {
     "Type": "LogNormal",
     "Mean": np.array([6]),
-    "StdDev": np.array([3]),
+    "StdDev": np.array([12]),
 }
 lifetime_NormLT_4 = {"Type": "Normal", "Mean": np.array([7]), "StdDev": np.array([2])}
 InitialStock_2 = np.array([3, 5, 2, 4])
@@ -894,10 +894,10 @@ Time_T_LN = np.arange(0, 300, 1)
 mu = 20
 sg = 20
 LT_LN = np.log(
-    mu / np.sqrt(1 + mu * mu / (sg * sg))
+    mu / np.sqrt(1 + sg * sg / (mu * mu))
 )  # calculate parameter mu    of underlying normal distribution
 SG_LN = np.sqrt(
-    np.log(1 + mu * mu / (sg * sg))
+    np.log(1 + sg * sg / (mu * mu))
 )  # calculate parameter sigma of underlying normal distribution
 lifetime_LogNorm = {
     "Type": "LogNormal",
@@ -2052,6 +2052,23 @@ class KnownResultsTestCase(unittest.TestCase):
         np.testing.assert_array_almost_equal(
             LN_Stock_Reference_2060, LN_Stock_60[60], 9
         )
+
+    def test_lognormal_lifetime_has_given_mean_and_stddev(self):
+        """Test whether the survival function of a lognormal lifetime has the mean and standard deviation that were specified."""
+        t = np.arange(0, 1000)
+        for mean, stddev in [(20, 5), (30, 9), (20, 20), (20, 30)]:
+            sf = dsm.DynamicStockModel(
+                t=t,
+                lt={
+                    "Type": "LogNormal",
+                    "Mean": np.array([mean]),
+                    "StdDev": np.array([stddev]),
+                },
+            ).compute_sf()[:, 0]
+            # E[T] = integral of sf, E[T^2] = integral of 2 * t * sf
+            sf_mean = scipy.integrate.trapezoid(sf, t)
+            sf_stddev = np.sqrt(scipy.integrate.trapezoid(2 * t * sf, t) - sf_mean**2)
+            np.testing.assert_allclose([sf_mean, sf_stddev], [mean, stddev], rtol=0.01)
 
     def test_stock_from_inflow_FoldedNormalDistLifetime(self):
         """Test computation of stock from inflow for folded normally distributed product lifetime."""
